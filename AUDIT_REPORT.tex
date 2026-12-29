@@ -250,9 +250,9 @@
 \end{tcolorbox}
 
 \clearpage
-\section*{Blind LaTeX Audit}\label{sec:audit}
+\section*{Blind LaTeX Audit (Technical Appendix)}\label{sec:audit}
 \begin{tcolorbox}[colback=bpLibFill, colframe=bpPlum, boxrule=0.5pt, arc=3pt, left=9pt, right=9pt, top=6pt, bottom=6pt]
-{\small\textbf{Audit protocol:} Back-translated from the compiled Lean 4 declarations alone (without referencing the published PDF), then compared line-by-line against Monderer \& Shapley (1996) by GameTheoryLib maintainers.}
+{\small\textbf{Audit protocol:} Back-translated from the compiled Lean 4 declarations alone (without referencing the published PDF), then compared line-by-line against Monderer \& Shapley (1996) by GameTheoryLib maintainers. Because the blind auditor inspects only the \texttt{.lean} source without the paper, internal Lean declaration names may appear below.}
 \end{tcolorbox}
 
 \medskip
@@ -267,13 +267,11 @@ Reconstructed purely from the formalized code without consulting the source pape
   \item \textbf{Footnote 6 tie-breaking rule} ({\footnotesize\texttt{StaysOnBestResponse}}): Whenever a player's previous action $y_i(t-1)$ remains a best response to $f_{-i}(t)$, the player keeps $y_i(t) = y_i(t-1)$.
   \item \textbf{FPP and FPPS:} A game has the \emph{Fictitious Play Property} ({\footnotesize\texttt{HasFictitiousPlayProperty}}) if every fictitious play path has empirical beliefs entering the $\varepsilon$-Nash set eventually for every $\varepsilon > 0$. It has the \emph{Fictitious Play Property in Strategies} ({\footnotesize\texttt{HasFPPS}}) if every tie-breaking fictitious play becomes eventually constant at a pure Nash equilibrium.
 \end{itemize}
-
 \subsection*{2. Main Formalized Statements}
 
 \begin{itemize}[leftmargin=1.4em,itemsep=4pt,topsep=4pt]
   \item \textbf{Lemma 1} ({\footnotesize\texttt{lemma1}}): For any fictitious play path in a finite game, convergence in beliefs to equilibrium is equivalent to Cesàro convergence:
 \end{itemize}
-
 \[
 \forall \varepsilon > 0,\quad \lim_{T \to \infty} \frac{1}{T}\bigl|\{t < T : f(t) \text{ is } \varepsilon\text{-Nash}\}\bigr| = 1.
 \]
@@ -283,14 +281,12 @@ Reconstructed purely from the formalized code without consulting the source pape
   \item \textbf{Remark 2 --- Ties in the coordination game} ({\footnotesize\texttt{remark2}}): Starting from differing actions in the $2 \times 2$ coordination game, every path obeying Footnote 6's tie rule follows a period-4 cycle with beliefs converging to $(1/2, 1/2)$, while an unrestricted fictitious play path exists that settles at $(1, 1)$.
   \item \textbf{Remark 3 --- Utility transformations} ({\footnotesize\texttt{remark3}}): Exhibits a symmetric $2 \times 2$ game lacking FPPS together with a strictly increasing transformation $T : \mathbb{R} \to \mathbb{R}$ whose transformed game has FPPS.
 \end{itemize}
-
 \subsection*{3. Non-Vacuity \& Soundness Checks}
 
 \begin{itemize}[leftmargin=1.4em,itemsep=4pt,topsep=4pt]
   \item Concrete finite game instances (coordination game, $2 \times 2$ transformation witness, and 3-player step-bound witness) are explicitly constructed and verified, confirming that hypotheses are non-vacuous.
   \item Every theorem depends only on Lean's standard logical axioms ({\footnotesize\texttt{propext}}, {\footnotesize\texttt{Classical.\allowbreak choice}}, {\footnotesize\texttt{Quot.\allowbreak sound}}).
 \end{itemize}
-
 
 
 \clearpage

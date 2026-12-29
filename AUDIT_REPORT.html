@@ -190,8 +190,14 @@
     .modal-chip:hover { border-color: var(--accent); color: var(--accent) }
     .modal-foot { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 8px; border-top: 1px solid var(--line) }
 
-    .audit-prose { border: 1px solid var(--line); border-radius: 9px; padding: 18px 22px; background: var(--surface) }
+    .audit-details { border: 1px solid var(--line-strong); border-radius: 9px; background: var(--surface); overflow: hidden }
+    .audit-details > summary { cursor: pointer; padding: 12px 16px; background: var(--paper); font: 600 .92rem var(--sans); color: var(--plum); list-style: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px }
+    .audit-details > summary:hover { color: var(--accent) }
+    .audit-prose { padding: 18px 22px; border-top: 1px solid var(--line); background: var(--surface) }
     .audit-prose h2, .audit-prose h3, .audit-prose h4 { color: var(--plum); border: 0; padding: 0; margin-top: 18px }
+    .audit-prose ol, .audit-prose ul { padding-left: 1.45em }
+    .audit-prose li { margin-bottom: 6px }
+    .audit-prose li > ul { margin-top: 5px }
     .math-block { overflow-x: auto; margin: 10px 0 }
 
     @media (max-width: 860px) {
@@ -592,35 +598,52 @@
     </section>
 
     <section id="blind-audit">
-      <h2>Blind LaTeX Audit</h2>
-      <p class="protocol-note"><strong>Audit protocol:</strong> Back-translated from the compiled Lean 4 declarations alone (without referencing the published PDF), then compared line-by-line against Monderer &amp; Shapley (1996) by GameTheoryLib maintainers.</p>
-      <div class="audit-prose"><h2>Blind LaTeX Audit (MS96b sample)</h2>
+      <h2>Blind LaTeX Audit (Technical Appendix)</h2>
+      <p class="protocol-note"><strong>Audit protocol:</strong> Back-translated from the compiled Lean 4 declarations alone (without referencing the published PDF), then compared line-by-line against Monderer &amp; Shapley (1996) by GameTheoryLib maintainers. Because the blind auditor inspects only the <code>.lean</code> source without the paper, internal Lean declaration names may appear inside this technical appendix.</p>
+      <details class="audit-details">
+        <summary>
+          <span>Expand full Blind LaTeX Audit ▾</span>
+          <span class="pill pill-library">Independent code-to-math check</span>
+        </summary>
+        <div class="audit-prose"><h2>Blind LaTeX Audit (MS96b sample)</h2>
 <p>Reconstructed purely from the formalized code without consulting the source paper, written in standard game-theoretic notation (with short Lean names in parentheses for cross-referencing).</p>
 <h3>1. Definitions</h3>
 <ul>
-<li><strong>Empirical beliefs:</strong> Given a finite strategic game $G = (N, (A_i), (u_i))$ and a play sequence $y : \mathbb{N} \to \prod_i A_i$, the empirical belief $f_i(t) \in \Delta(A_i)$ of player $i$ at stage $t \ge 1$ is the uniform average of $y_i(0), \dots, y_i(t-1)$.</li>
-<li><strong>Fictitious play</strong> (<code>IsFictitiousPlay</code>): At every stage $t \ge 1$, each player chooses an action $y_i(t)$ maximizing expected payoff against the opponents&#39; empirical beliefs $f_{-i}(t)$.</li>
-<li><strong>Footnote 6 tie-breaking rule</strong> (<code>StaysOnBestResponse</code>): Whenever a player&#39;s previous action $y_i(t-1)$ remains a best response to $f_{-i}(t)$, the player keeps $y_i(t) = y_i(t-1)$.</li>
-<li><strong>FPP and FPPS:</strong> A game has the <em>Fictitious Play Property</em> (<code>HasFictitiousPlayProperty</code>) if every fictitious play path has empirical beliefs entering the $\varepsilon$-Nash set eventually for every $\varepsilon &gt; 0$. It has the <em>Fictitious Play Property in Strategies</em> (<code>HasFPPS</code>) if every tie-breaking fictitious play becomes eventually constant at a pure Nash equilibrium.</li>
+<li><strong>Empirical beliefs:</strong> Given a finite strategic game $G = (N, (A_i), (u_i))$ and a play sequence $y : \mathbb{N} \to \prod_i A_i$, the empirical belief $f_i(t) \in \Delta(A_i)$ of player $i$ at stage $t \ge 1$ is the uniform average of $y_i(0), \dots, y_i(t-1)$.
+</li>
+<li><strong>Fictitious play</strong> (<code>IsFictitiousPlay</code>): At every stage $t \ge 1$, each player chooses an action $y_i(t)$ maximizing expected payoff against the opponents&#39; empirical beliefs $f_{-i}(t)$.
+</li>
+<li><strong>Footnote 6 tie-breaking rule</strong> (<code>StaysOnBestResponse</code>): Whenever a player&#39;s previous action $y_i(t-1)$ remains a best response to $f_{-i}(t)$, the player keeps $y_i(t) = y_i(t-1)$.
+</li>
+<li><strong>FPP and FPPS:</strong> A game has the <em>Fictitious Play Property</em> (<code>HasFictitiousPlayProperty</code>) if every fictitious play path has empirical beliefs entering the $\varepsilon$-Nash set eventually for every $\varepsilon &gt; 0$. It has the <em>Fictitious Play Property in Strategies</em> (<code>HasFPPS</code>) if every tie-breaking fictitious play becomes eventually constant at a pure Nash equilibrium.
+</li>
 </ul>
 <h3>2. Main Formalized Statements</h3>
 <ul>
-<li><strong>Lemma 1</strong> (<code>lemma1</code>): For any fictitious play path in a finite game, convergence in beliefs to equilibrium is equivalent to Cesàro convergence:</li>
+<li><strong>Lemma 1</strong> (<code>lemma1</code>): For any fictitious play path in a finite game, convergence in beliefs to equilibrium is equivalent to Cesàro convergence:
+</li>
 </ul>
 <div class="math-block">$$
 \forall \varepsilon &gt; 0,\quad \lim_{T \to \infty} \frac{1}{T}\bigl|\{t &lt; T : f(t) \text{ is } \varepsilon\text{-Nash}\}\bigr| = 1.
 $$</div>
 <ul>
-<li><strong>Theorem A</strong> (<code>theoremA</code>): Every finite game that is mixed-best-response equivalent to an identical-payoff game has the Fictitious Play Property.</li>
-<li><strong>Remark 1 — Miyasawa&#39;s theorem</strong> (<code>remark1</code>): Every nondegenerate finite $2 \times 2$ game has the Fictitious Play Property.</li>
-<li><strong>Remark 2 — Ties in the coordination game</strong> (<code>remark2</code>): Starting from differing actions in the $2 \times 2$ coordination game, every path obeying Footnote 6&#39;s tie rule follows a period-4 cycle with beliefs converging to $(1/2, 1/2)$, while an unrestricted fictitious play path exists that settles at $(1, 1)$.</li>
-<li><strong>Remark 3 — Utility transformations</strong> (<code>remark3</code>): Exhibits a symmetric $2 \times 2$ game lacking FPPS together with a strictly increasing transformation $T : \mathbb{R} \to \mathbb{R}$ whose transformed game has FPPS.</li>
+<li><strong>Theorem A</strong> (<code>theoremA</code>): Every finite game that is mixed-best-response equivalent to an identical-payoff game has the Fictitious Play Property.
+</li>
+<li><strong>Remark 1 — Miyasawa&#39;s theorem</strong> (<code>remark1</code>): Every nondegenerate finite $2 \times 2$ game has the Fictitious Play Property.
+</li>
+<li><strong>Remark 2 — Ties in the coordination game</strong> (<code>remark2</code>): Starting from differing actions in the $2 \times 2$ coordination game, every path obeying Footnote 6&#39;s tie rule follows a period-4 cycle with beliefs converging to $(1/2, 1/2)$, while an unrestricted fictitious play path exists that settles at $(1, 1)$.
+</li>
+<li><strong>Remark 3 — Utility transformations</strong> (<code>remark3</code>): Exhibits a symmetric $2 \times 2$ game lacking FPPS together with a strictly increasing transformation $T : \mathbb{R} \to \mathbb{R}$ whose transformed game has FPPS.
+</li>
 </ul>
 <h3>3. Non-Vacuity &amp; Soundness Checks</h3>
 <ul>
-<li>Concrete finite game instances (coordination game, $2 \times 2$ transformation witness, and 3-player step-bound witness) are explicitly constructed and verified, confirming that hypotheses are non-vacuous.</li>
-<li>Every theorem depends only on Lean&#39;s standard logical axioms (<code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>).</li>
+<li>Concrete finite game instances (coordination game, $2 \times 2$ transformation witness, and 3-player step-bound witness) are explicitly constructed and verified, confirming that hypotheses are non-vacuous.
+</li>
+<li>Every theorem depends only on Lean&#39;s standard logical axioms (<code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>).
+</li>
 </ul></div>
+      </details>
     </section>
 
     <section id="verification">
