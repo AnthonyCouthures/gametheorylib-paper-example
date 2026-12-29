@@ -4,7 +4,7 @@ defaultTargets = ["MS96bExample"]
 [[require]]
 name = "GameTheoryLib"
 git = "https://github.com/hassanmunif/GameTheoryLib"
-rev = "c2c9bcab86fc07d0a0f98807ba2aa5c4a1d14b3c"
+rev = "b810ffea179a8530d2208f8414c03e6a629df3e0"
 
 [[lean_lib]]
 name = "MS96bExample"
