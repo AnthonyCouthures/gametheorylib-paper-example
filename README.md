@@ -12,11 +12,19 @@ Lean 4 formalization of **Dov Monderer, Lloyd S. Shapley**, *Fictitious Play Pro
 |---:|---:|---:|---:|---|
 | **4** | **1** | **2** | **1** | `propext`, `Classical.choice`, `Quot.sound` |
 
-## What Lean caught in the paper
+## Audit findings
 
-- ❌ **Second-order error constant in eq. (1.6) is too small for n ≥ 3** (Eq. (1.6), p. 262): The constant $1$ works for $n=2$ but fails for $n=3$ players. Theorem A itself still holds with any $O(1/(t+1)^2)$ constant. (`GameTheoryLib.Examples.FictitiousPlayStep.exists_isFictitiousPlay_rise_lt`)
-- 🔧 **Remark 2 requires Footnote 6's tie-breaking rule** (Remark 2, p. 264): After round 2 beliefs are $(1/2, 1/2)$ and every action is a best response; arbitrary tie-breaking allows settling at $(1, 1)$ forever. (`GameTheoryLib.Papers.MondererShapley1996b.remark2`)
-- ❌ **FPPS is NOT invariant under strictly increasing utility transformations** (Remark 3, p. 264): Fictitious play evaluates expected payoffs against mixed empirical beliefs; nonlinear monotone maps shift mixed indifference thresholds. (`GameTheoryLib.Papers.MondererShapley1996b.remark3`)
+*Summary: 3 discrepancies / counterexamples.*
+
+- ❌ **Second-order error constant in eq. (1.6) is too small for n ≥ 3** (Eq. (1.6), p. 262 · *Counterexample*): The constant $1$ works for $n=2$ but fails for $n=3$ players. Theorem A itself still holds with any $O(1/(t+1)^2)$ constant. (`GameTheoryLib.Examples.FictitiousPlayStep.exists_isFictitiousPlay_rise_lt`)
+- 🔧 **Remark 2 requires Footnote 6's tie-breaking rule** (Remark 2, p. 264 · *Discrepancy*): After round 2 beliefs are $(1/2, 1/2)$ and every action is a best response; arbitrary tie-breaking allows settling at $(1, 1)$ forever. (`GameTheoryLib.Papers.MondererShapley1996b.remark2`)
+- ❌ **FPPS is NOT invariant under strictly increasing utility transformations** (Remark 3, p. 264 · *Counterexample*): Fictitious play evaluates expected payoffs against mixed empirical beliefs; nonlinear monotone maps shift mixed indifference thresholds. (`GameTheoryLib.Papers.MondererShapley1996b.remark3`)
+
+## Modeling assumptions & verification scope
+
+- **Discrete-time indexing:** Rounds are 0-indexed (`t : ℕ`) inside `IsFictitiousPlay` and `beliefs s t` so `t = 0` corresponds to round 1. *(Pure reindexing shift (`t ↦ t + 1`); asymptotic limits and Cesàro averages are invariant.)*
+- **Tie-breaking rule (Footnote 6):** Separated into two explicit predicates: `IsFictitiousPlay` (arbitrary ties) and `StaysOnBestResponse` (Footnote 6 persistence). *(Makes Remark 2's dependence on Footnote 6 machine-explicit rather than implicit in prose.)*
+- **Remark 3 open conjectures:** Marked Out of scope; not formalized. *(Excluded intentionally because no proofs are given in the paper.)*
 
 ## Dependency graph (classical Lean blueprint)
 
@@ -32,7 +40,7 @@ Lean 4 formalization of **Dov Monderer, Lloyd S. Shapley**, *Fictitious Play Pro
 |---|---|---|---|
 | **Beliefs & FPP** | ✅ Proved | [`GameTheoryLib.StrategicGame.HasFictitiousPlayProperty`](https://github.com/hassanmunif/GameTheoryLib/blob/main/GameTheoryLib/Repeated/Learning/FictitiousPlay.lean#L120) | Empirical beliefs $f(t) = \frac{1}{t}\sum_{s=1}^t y(s)$ and the Fictitious Play Property (FPP); fixes the index typo $y(t)$ in the printed text. |
 | **Lemma 1** | ✅ Proved | [`GameTheoryLib.Papers.MondererShapley1996b.lemma1`](https://github.com/hassanmunif/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L38) | Convergence in beliefs to equilibrium is equivalent to Cesàro convergence. |
-| **Eq. (1.6) Bound** | ❌ Counterexample | [`GameTheoryLib.Examples.FictitiousPlayStep.exists_isFictitiousPlay_rise_lt`](https://github.com/hassanmunif/GameTheoryLib/blob/main/GameTheoryLib/Examples/Repeated/FictitiousPlayStep.lean#L120) | 3-player counterexample showing the printed constant $1/(t+1)^2$ in eq. (1.6) is too small ($3/32 < 1/8$); Theorem A still holds with $4Bn^2/(t+1)^2$. |
+| **Eq. (1.6) Bound** | ❌ Counterexample | [`GameTheoryLib.Examples.FictitiousPlayStep.exists_isFictitiousPlay_rise_lt`](https://github.com/hassanmunif/GameTheoryLib/blob/main/GameTheoryLib/Examples/Repeated/FictitiousPlayStep.lean#L102) | 3-player counterexample showing the printed constant $1/(t+1)^2$ in eq. (1.6) is too small ($3/32 < 1/8$); Theorem A still holds with $4Bn^2/(t+1)^2$. |
 | **Theorem A** | ✅ Proved | [`GameTheoryLib.Papers.MondererShapley1996b.theoremA`](https://github.com/hassanmunif/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L51) | Every finite game with identical interests has the Fictitious Play Property. |
 | **Remark 1 (Miyasawa)** | ✅ Proved | [`GameTheoryLib.Papers.MondererShapley1996b.remark1`](https://github.com/hassanmunif/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L69) | Every nondegenerate $2 \times 2$ game has the Fictitious Play Property. |
 | **Remark 2 (Ties)** | 🔧 Proved (fixed) | [`GameTheoryLib.Papers.MondererShapley1996b.remark2`](https://github.com/hassanmunif/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L85) | Coordination game converges to $(1/2, 1/2)$ under Footnote 6's tie-breaking rule, but can settle at $(1,1)$ without a tie rule. |

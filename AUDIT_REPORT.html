@@ -13,6 +13,7 @@
       --ink: #16131c; --muted: #524b5c; --line: #e4dae2; --line-strong: #cbbbc8;
       --plum: #4d227a; --plum-fill: #4d227a; --accent: #9c1963; --wash-plum: #f0eaf7;
       --good: #146c43; --good-bg: #eaf7f0; --good-line: #a7dfc0;
+      --strength: #0f766e; --strength-bg: #e6f7f5; --strength-line: #99e2d8;
       --fixed: #9a4708; --fixed-bg: #fef7e0; --fixed-line: #f3d27a;
       --counter: #a61439; --counter-bg: #fff0f3; --counter-line: #f6b2c2;
       --scope: #475569; --scope-bg: #f1f5f9; --scope-line: #cbd5e1;
@@ -27,6 +28,7 @@
         --ink: #ece6ef; --muted: #b3a8ba; --line: #3a3142; --line-strong: #5a4d63;
         --plum: #c3a6f0; --plum-fill: #6b3aa3; --accent: #f285bd; --wash-plum: #2e2340;
         --good: #7ae0a9; --good-bg: #153526; --good-line: #2f6d4c;
+        --strength: #5eead4; --strength-bg: #123331; --strength-line: #276862;
         --fixed: #fcd34d; --fixed-bg: #3b2a0e; --fixed-line: #7a5418;
         --counter: #fda4af; --counter-bg: #401522; --counter-line: #8c2841;
         --scope: #cbd5e1; --scope-bg: #24212e; --scope-line: #4b465c;
@@ -105,10 +107,13 @@
     .bp-legend-rows { display: grid; gap: 5px; margin-top: 8px; padding-top: 7px; border-top: 1px solid var(--line) }
     .bp-legend-row { display: flex; align-items: center; gap: 8px }
 
-    /* Errata Cards */
+    /* Errata / Findings Cards */
+    .findings-strip { display: flex; flex-wrap: wrap; gap: 8px; margin: -4px 0 14px }
     .errata-list { display: grid; gap: 16px }
     .erratum-card { border: 1px solid var(--line-strong); border-left: 4px solid var(--fixed); border-radius: 9px; background: var(--surface); padding: 15px 18px }
     .erratum-card.tag-counter { border-left-color: var(--counter) }
+    .erratum-card.tag-strength { border-left-color: var(--strength) }
+    .erratum-card.tag-omitted { border-left-color: var(--scope) }
     .erratum-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 12px }
     .erratum-head h3 { margin: 0; font-size: 1.04rem; flex: 1 1 240px }
     .erratum-ref { font: 600 .8rem var(--mono); color: var(--muted) }
@@ -123,14 +128,48 @@
     .copy-btn { border: 1px solid var(--line-strong); background: var(--surface); color: var(--plum); border-radius: 5px; padding: 2px 8px; font: 600 .75rem var(--sans); cursor: pointer }
     .copy-btn:hover { border-color: var(--accent); color: var(--accent) }
     .witness { font-size: .82rem; color: var(--muted) }
+    .finding-details { margin-top: 12px; border-top: 1px dashed var(--line); padding-top: 10px }
+    .finding-details summary { cursor: pointer; font: 600 .84rem var(--sans); color: var(--plum); list-style: none }
+    .finding-details summary:hover { color: var(--accent) }
+    .finding-details-body { margin-top: 10px; display: grid; gap: 10px }
+    .snippet-wrap { border: 1px solid var(--line); border-radius: 7px; overflow: hidden; background: var(--paper) }
+    .snippet-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 12px; background: var(--paper-alt); border-bottom: 1px solid var(--line); font-size: .8rem; color: var(--muted) }
+    .snippet-wrap pre { margin: 0; padding: 11px 13px; overflow-x: auto; font: .83rem/1.5 var(--mono); color: var(--ink) }
+    .snippet-wrap pre code { background: none; padding: 0; font-size: inherit }
+    .blind-note { background: var(--paper); border-left: 3px solid var(--plum); border-radius: 0 6px 6px 0; padding: 9px 12px; font-size: .88rem }
 
     /* Pills & Table */
     .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font: 700 .75rem/1.4 var(--sans); border: 1px solid transparent; white-space: nowrap }
     .pill-proved { background: var(--good-bg); color: var(--good); border-color: var(--good-line) }
     .pill-fixed, .tag-fixed.pill { background: var(--fixed-bg); color: var(--fixed); border-color: var(--fixed-line) }
     .pill-counterexample, .tag-counter.pill { background: var(--counter-bg); color: var(--counter); border-color: var(--counter-line) }
-    .pill-out_of_scope { background: var(--scope-bg); color: var(--scope); border-color: var(--scope-line) }
+    .tag-strength.pill { background: var(--strength-bg); color: var(--strength); border-color: var(--strength-line) }
+    .pill-out_of_scope, .tag-omitted.pill { background: var(--scope-bg); color: var(--scope); border-color: var(--scope-line) }
     .pill-library { background: var(--wash-plum); color: var(--plum); border-color: var(--line-strong) }
+
+    /* Modeling Scope & Verification */
+    .scope-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px }
+    .scope-box { border: 1px solid var(--line-strong); border-radius: 9px; padding: 14px 16px; background: var(--surface); font-size: .91rem }
+    .scope-box h3 { margin: 0 0 8px; font-size: .95rem }
+    .scope-box.scope-yes { border-top: 3px solid var(--good) }
+    .scope-box.scope-yes h3 { color: var(--good) }
+    .scope-box.scope-no { border-top: 3px solid var(--plum) }
+    .scope-box.scope-no h3 { color: var(--plum) }
+    .scope-box ul { margin: 0; padding-left: 1.2em; display: grid; gap: 5px }
+    .delta-line { margin: 0 0 5px }
+    .delta-line:last-child { margin-bottom: 0 }
+    .protocol-note { background: var(--wash-plum); border-left: 3px solid var(--plum); border-radius: 0 7px 7px 0; padding: 10px 14px; margin: 0 0 14px; font-size: .88rem; color: var(--ink) }
+    .gtl-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px }
+    .gtl-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--wash-plum); font-size: .82rem }
+    .gtl-chip code { background: none; padding: 0; color: var(--plum); font-weight: 600 }
+    .gtl-chip-bp { font-size: .76rem; color: var(--muted); border-left: 1px solid var(--line-strong); padding-left: 6px }
+    .axiom-details { border: 1px solid var(--line-strong); border-radius: 9px; background: var(--surface); margin-bottom: 14px; overflow: hidden }
+    .axiom-details summary { cursor: pointer; padding: 11px 15px; font: 600 .9rem var(--sans); color: var(--plum); background: var(--paper); list-style: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px }
+    .axiom-details summary:hover { color: var(--accent) }
+    .axiom-details pre { margin: 0; padding: 12px 15px; overflow-x: auto; font: .8rem/1.55 var(--mono); border-top: 1px solid var(--line); background: var(--bg) }
+    .repro-box { border: 1px solid var(--line-strong); border-radius: 9px; overflow: hidden; background: var(--surface) }
+    .repro-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 14px; background: var(--paper); border-bottom: 1px solid var(--line); font: 600 .84rem var(--sans); color: var(--muted) }
+    .repro-box pre { margin: 0; padding: 12px 15px; overflow-x: auto; font: .84rem/1.55 var(--mono) }
 
     .map-table { width: 100%; border-collapse: collapse; font-size: .91rem }
     .map-table th, .map-table td { text-align: left; vertical-align: top; padding: 10px 10px; border-bottom: 1px solid var(--line) }
@@ -157,7 +196,7 @@
 
     @media (max-width: 860px) {
       .score-grid { grid-template-columns: repeat(2, 1fr) }
-      .erratum-grid { grid-template-columns: 1fr }
+      .erratum-grid, .scope-grid { grid-template-columns: 1fr }
     }
     @media print {
       .hero-actions, .bp-toolbar, .copy-btn, dialog.bp-modal { display: none !important }
@@ -345,7 +384,8 @@
     </section>
 
     <section id="errata">
-      <h2>Errata, Missing Hypotheses &amp; Counterexamples</h2>
+      <h2>Audit Findings: Discrepancies, Counterexamples &amp; Strengthenings</h2>
+      <div class="findings-strip"><span class="pill tag-fixed">3 discrepancies / counterexamples</span></div>
       <div class="errata-list"><article class="erratum-card tag-counter" id="erratum-second-order-error">
       <header class="erratum-head">
         <span class="pill tag-counter">Counterexample proved</span>
@@ -360,20 +400,29 @@
         <div class="erratum-col">
           <h4>Machine-checked counterexample</h4>
           <p>3 players with actions $\{0, 1\}$ and common payoff $1/8$ if exactly one player chooses $1$, else $-1/8$. Starting from $(0,0,0)$, every player switches to $1$ at round 2; LHS is $3/32$ while RHS is $1/8$.</p>
-          <p class="witness"><strong>Lean witness:</strong> <a href="https://github.com/hassanmunif/GameTheoryLib/blob/main/GameTheoryLib/Examples/Repeated/FictitiousPlayStep.lean#L120" target="_blank" rel="noopener" title="GameTheoryLib.Examples.FictitiousPlayStep.exists_isFictitiousPlay_rise_lt"><code>exists_isFictitiousPlay_rise_lt</code></a></p>
+          <p class="witness"><strong>Lean witness:</strong> <a href="https://github.com/hassanmunif/GameTheoryLib/blob/main/GameTheoryLib/Examples/Repeated/FictitiousPlayStep.lean#L102" target="_blank" rel="noopener" title="GameTheoryLib.Examples.FictitiousPlayStep.exists_isFictitiousPlay_rise_lt"><code>exists_isFictitiousPlay_rise_lt</code></a></p>
         </div>
         <div class="erratum-col erratum-fix">
           <div class="fix-head">
-            <h4>Suggested LaTeX fix</h4>
+            <h4>Suggested LaTeX revision</h4>
             <button type="button" class="copy-btn" data-copy="Replace $-\frac{1}{(t+1)^2}$ in eq. (1.6) with $-\frac{C}{(t+1)^2}$ (for example $C = 4 B n^2$ when payoffs lie in $[-B, B]$).">Copy LaTeX</button>
           </div>
           <p>Replace $-\frac{1}{(t+1)^2}$ in eq. (1.6) with $-\frac{C}{(t+1)^2}$ (for example $C = 4 B n^2$ when payoffs lie in $[-B, B]$).</p>
         </div>
       </div>
+      <details class="finding-details">
+      <summary>View Lean statement ▾</summary>
+      <div class="finding-details-body">
+        <div class="snippet-wrap"><div class="snippet-head"><span>Lean 4 declaration · <code>GameTheoryLib/Examples/Repeated/FictitiousPlayStep.lean:102</code></span><a href="https://github.com/hassanmunif/GameTheoryLib/blob/main/GameTheoryLib/Examples/Repeated/FictitiousPlayStep.lean#L102" target="_blank" rel="noopener">Open in repository ↗</a></div><pre><code>theorem exists_isFictitiousPlay_rise_lt : ∃ s, game.IsFictitiousPlay s ∧ ∀ i,
+    game.expectedPayoff (game.beliefs s 1) i - game.expectedPayoff (game.beliefs s 0) i &lt;
+      1 / 2 * ∑ j, (game.expectedPayoff (deviate (game.beliefs s 0) j (.single (s 1 j))) j -
+        game.expectedPayoff (game.beliefs s 0) j) - (1 / 2) ^ 2</code></pre></div>
+      </div>
+    </details>
     </article>
 <article class="erratum-card tag-fixed" id="erratum-ties-coordination">
       <header class="erratum-head">
-        <span class="pill tag-fixed">Hypothesis / formula fixed</span>
+        <span class="pill tag-fixed">Discrepancy / extra hypothesis</span>
         <span class="erratum-ref">Remark 2, p. 264</span>
         <h3>Remark 2 requires Footnote 6&#39;s tie-breaking rule</h3>
       </header>
@@ -383,18 +432,29 @@
           <p>Remark 2 states that fictitious play in the $2 \times 2$ coordination game started from differing actions converges in beliefs to $(1/2, 1/2)$, without specifying a tie-breaking rule.</p>
         </div>
         <div class="erratum-col">
-          <h4>Diagnosis & gap</h4>
+          <h4>Exact gap &amp; diagnosis</h4>
           <p>Two valid fictitious plays share the same first two rounds: alternating converges to $(1/2, 1/2)$, whereas both choosing $1$ at round 3 stays at $(1, 1)$ forever.</p>
           <p class="witness"><strong>Lean witness:</strong> <a href="https://github.com/hassanmunif/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L85" target="_blank" rel="noopener" title="GameTheoryLib.Papers.MondererShapley1996b.remark2"><code>remark2</code></a></p>
         </div>
         <div class="erratum-col erratum-fix">
           <div class="fix-head">
-            <h4>Suggested LaTeX fix</h4>
+            <h4>Suggested LaTeX revision</h4>
             <button type="button" class="copy-btn" data-copy="State explicitly in Remark 2 that players follow Footnote 6&#39;s tie-breaking rule (stay on the previous action whenever it remains a best response).">Copy LaTeX</button>
           </div>
           <p>State explicitly in Remark 2 that players follow Footnote 6&#39;s tie-breaking rule (stay on the previous action whenever it remains a best response).</p>
         </div>
       </div>
+      <details class="finding-details">
+      <summary>View Lean statement ▾</summary>
+      <div class="finding-details-body">
+        <div class="snippet-wrap"><div class="snippet-head"><span>Lean 4 declaration · <code>GameTheoryLib/Papers/MondererShapley1996b.lean:85</code></span><a href="https://github.com/hassanmunif/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L85" target="_blank" rel="noopener">Open in repository ↗</a></div><pre><code>theorem remark2 :
+    (∀ s, Coordination.game.IsFictitiousPlay s → Coordination.game.StaysOnBestResponse s →
+      s 0 true ≠ s 0 false → ∀ i b, Tendsto (fun t =&gt; (Coordination.game.beliefs s t i).weights b) atTop (𝓝 (1 / 2))) ∧
+    (settle 0 = stayPlay true 0 ∧ settle 1 = stayPlay true 1 ∧
+      Coordination.game.IsFictitiousPlay settle ∧
+      ∀ i, Tendsto (fun t =&gt; (Coordination.game.beliefs settle t i).weights true) atTop (𝓝 1))</code></pre></div>
+      </div>
+    </details>
     </article>
 <article class="erratum-card tag-counter" id="erratum-utility-transformations">
       <header class="erratum-head">
@@ -414,12 +474,21 @@
         </div>
         <div class="erratum-col erratum-fix">
           <div class="fix-head">
-            <h4>Suggested LaTeX fix</h4>
+            <h4>Suggested LaTeX revision</h4>
             <button type="button" class="copy-btn" data-copy="Restrict the invariance claim in Remark 3 to positive affine transformations $v^i(y) = \alpha_i u^i(y) + \beta_i(y^{-i})$ with $\alpha_i &gt; 0$ (which preserve expected-payoff best responses).">Copy LaTeX</button>
           </div>
           <p>Restrict the invariance claim in Remark 3 to positive affine transformations $v^i(y) = \alpha_i u^i(y) + \beta_i(y^{-i})$ with $\alpha_i &gt; 0$ (which preserve expected-payoff best responses).</p>
         </div>
       </div>
+      <details class="finding-details">
+      <summary>View Lean statement ▾</summary>
+      <div class="finding-details-body">
+        <div class="snippet-wrap"><div class="snippet-head"><span>Lean 4 declaration · <code>GameTheoryLib/Papers/MondererShapley1996b.lean:112</code></span><a href="https://github.com/hassanmunif/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L112" target="_blank" rel="noopener">Open in repository ↗</a></div><pre><code>StrictMono transform ∧
+  (∀ a b, transformed.payoff₁ a b = transform (game.payoff₁ a b) ∧
+          transformed.payoff₂ a b = transform (game.payoff₂ a b)) ∧
+  transformed.toStrategicGame.HasFPPS ∧ ¬ game.toStrategicGame.HasFPPS</code></pre></div>
+      </div>
+    </details>
     </article></div>
     </section>
 
@@ -443,7 +512,7 @@
 <tr>
       <td><button type="button" class="row-node-btn" data-open-node="eq1_6_counter">Eq. (1.6) Bound</button></td>
       <td><span class="pill pill-counterexample">Counterexample</span></td>
-      <td><a href="https://github.com/hassanmunif/GameTheoryLib/blob/main/GameTheoryLib/Examples/Repeated/FictitiousPlayStep.lean#L120" target="_blank" rel="noopener"><code>GameTheoryLib.Examples.FictitiousPlayStep.exists_isFictitiousPlay_rise_lt</code></a></td>
+      <td><a href="https://github.com/hassanmunif/GameTheoryLib/blob/main/GameTheoryLib/Examples/Repeated/FictitiousPlayStep.lean#L102" target="_blank" rel="noopener"><code>GameTheoryLib.Examples.FictitiousPlayStep.exists_isFictitiousPlay_rise_lt</code></a></td>
       <td>3-player counterexample showing the printed constant $1/(t+1)^2$ in eq. (1.6) is too small ($3/32 &lt; 1/8$); Theorem A still holds with $4Bn^2/(t+1)^2$.</td>
     </tr>
 <tr>
@@ -480,8 +549,51 @@
       </div>
     </section>
 
+    <section id="modeling-scope">
+      <h2>Modeling Assumptions &amp; What Lean Does Not Check</h2>
+      <div style="overflow-x:auto">
+        <table class="map-table">
+          <thead><tr><th>Scope</th><th>Paper vs. Lean representation</th><th>Explicit boundary</th></tr></thead>
+          <tbody><tr>
+      <td><strong>Discrete-time indexing</strong></td>
+      <td><p class="delta-line"><strong>Paper:</strong> Rounds are 1-indexed ($t = 1, 2, \dots$) with $f(t) = \frac{1}{t}\sum_{s=1}^t y(s)$ (correcting the printed $y(t)$ typo).</p><p class="delta-line"><strong>Lean:</strong> Rounds are 0-indexed (<code>t : ℕ</code>) inside <code>IsFictitiousPlay</code> and <code>beliefs s t</code> so <code>t = 0</code> corresponds to round 1.</p></td>
+      <td>Pure reindexing shift (<code>t ↦ t + 1</code>); asymptotic limits and Cesàro averages are invariant.</td>
+    </tr>
+<tr>
+      <td><strong>Tie-breaking rule (Footnote 6)</strong></td>
+      <td><p class="delta-line"><strong>Paper:</strong> Main definitions allow arbitrary best-response tie-breaking; Footnote 6 specifies staying on the previous action when tied.</p><p class="delta-line"><strong>Lean:</strong> Separated into two explicit predicates: <code>IsFictitiousPlay</code> (arbitrary ties) and <code>StaysOnBestResponse</code> (Footnote 6 persistence).</p></td>
+      <td>Makes Remark 2&#39;s dependence on Footnote 6 machine-explicit rather than implicit in prose.</td>
+    </tr>
+<tr>
+      <td><strong>Remark 3 open conjectures</strong></td>
+      <td><p class="delta-line"><strong>Paper:</strong> Two unproved conjectures at the end of Remark 3 on generic FPPS and opponent-dependent transformations.</p><p class="delta-line"><strong>Lean:</strong> Marked Out of scope; not formalized.</p></td>
+      <td>Excluded intentionally because no proofs are given in the paper.</td>
+    </tr></tbody>
+        </table>
+      </div>
+      <div class="scope-grid">
+        <div class="scope-box scope-yes">
+          <h3>Machine-checked by Lean 4</h3>
+          <ul>
+            <li>Every proved theorem follows logically from the formalized definitions with zero <code>sorry</code> and only standard Lean axioms (<code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>).</li>
+            <li>Every counterexample is a constructive, kernel-verified refutation of the formalized claim.</li>
+            <li>All dependency edges and library foundations match the compiled Lean environment.</li>
+          </ul>
+        </div>
+        <div class="scope-box scope-no">
+          <h3>What Lean does not automatically check</h3>
+          <ul>
+            <li>Whether the Lean definitions faithfully capture the paper’s informal mathematical prose or economic interpretation (audited via the Blind LaTeX Audit below).</li>
+            <li>Any implicit domain assumptions, external cutoffs, or modeling deltas left outside the formalized statement.</li>
+            <li>Results marked <strong>Out of scope</strong> (such as numerical plots or open conjectures).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
     <section id="blind-audit">
       <h2>Blind LaTeX Audit</h2>
+      <p class="protocol-note"><strong>Audit protocol:</strong> Back-translated from the compiled Lean 4 declarations alone (without referencing the published PDF), then compared line-by-line against Monderer &amp; Shapley (1996) by GameTheoryLib maintainers.</p>
       <div class="audit-prose"><h2>Blind LaTeX Audit (MS96b sample)</h2>
 <p>Reconstructed purely from the formalized code without consulting the source paper, written in standard game-theoretic notation (with short Lean names in parentheses for cross-referencing).</p>
 <h3>1. Definitions</h3>
@@ -510,6 +622,50 @@ $$</div>
 <li>Every theorem depends only on Lean&#39;s standard logical axioms (<code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>).</li>
 </ul></div>
     </section>
+
+    <section id="verification">
+      <h2>Verification, Reproducibility &amp; GameTheoryLib Foundations</h2>
+      <p style="margin:0 0 8px;font-size:.9rem;color:var(--muted)"><strong>GameTheoryLib structures &amp; theorems reused:</strong></p><div class="gtl-chips"><span class="gtl-chip">
+      <a href="https://gametheorylib.org/docs/GameTheoryLib/NormalForm/Potential/Weighted.html#GameTheoryLib.StrategicGame.HasIdenticalInterests" target="_blank" rel="noopener" title="GameTheoryLib.StrategicGame.HasIdenticalInterests"><code>HasIdenticalInterests</code> ↗</a>
+      <a class="gtl-chip-bp" href="https://gametheorylib.org/blueprint/dep_graph_document.html#statement=thm%3Afictitious-play-identical-interests" target="_blank" rel="noopener">Blueprint ↗</a>
+    </span>
+<span class="gtl-chip">
+      <a href="https://gametheorylib.org/docs/GameTheoryLib/Repeated/Learning/Potential.html#GameTheoryLib.StrategicGame.IsExactPotential.eventually_isApproxNashEquilibrium" target="_blank" rel="noopener" title="GameTheoryLib.StrategicGame.IsExactPotential.eventually_isApproxNashEquilibrium"><code>eventually_isApproxNashEquilibrium</code> ↗</a>
+      <a class="gtl-chip-bp" href="https://gametheorylib.org/blueprint/dep_graph_document.html#statement=thm%3Afictitious-play" target="_blank" rel="noopener">Blueprint ↗</a>
+    </span>
+<span class="gtl-chip">
+      <a href="https://gametheorylib.org/docs/GameTheoryLib/Repeated/Learning/FictitiousPlay.html#GameTheoryLib.StrategicGame.IsFictitiousPlay" target="_blank" rel="noopener" title="GameTheoryLib.StrategicGame.IsFictitiousPlay"><code>IsFictitiousPlay</code> ↗</a>
+      <a class="gtl-chip-bp" href="https://gametheorylib.org/blueprint/dep_graph_document.html#statement=thm%3Afictitious-play" target="_blank" rel="noopener">Blueprint ↗</a>
+    </span>
+<span class="gtl-chip">
+      <a href="https://gametheorylib.org/docs/GameTheoryLib/Repeated/Learning/FictitiousPlayTwoPlayer.html#GameTheoryLib.TwoPlayerGame.IsNondegenerate.identicalInterests_or_zeroSum" target="_blank" rel="noopener" title="GameTheoryLib.TwoPlayerGame.IsNondegenerate.identicalInterests_or_zeroSum"><code>identicalInterests_or_zeroSum</code> ↗</a>
+      <a class="gtl-chip-bp" href="https://gametheorylib.org/blueprint/dep_graph_document.html#statement=thm%3Amiyasawa-2x2" target="_blank" rel="noopener">Blueprint ↗</a>
+    </span></div>
+      <details class="axiom-details">
+        <summary>
+          <span>View verbatim <code>#print axioms</code> audit (7 declarations) ▾</span>
+          <span class="pill pill-proved">Standard axioms only</span>
+        </summary>
+        <pre><code>&#39;GameTheoryLib.StrategicGame.HasFictitiousPlayProperty&#39; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#39;GameTheoryLib.Papers.MondererShapley1996b.lemma1&#39; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#39;GameTheoryLib.Examples.FictitiousPlayStep.exists_isFictitiousPlay_rise_lt&#39; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#39;GameTheoryLib.Papers.MondererShapley1996b.theoremA&#39; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#39;GameTheoryLib.Papers.MondererShapley1996b.remark1&#39; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#39;GameTheoryLib.Papers.MondererShapley1996b.remark2&#39; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#39;GameTheoryLib.Papers.MondererShapley1996b.remark3&#39; depends on axioms: [propext, Classical.choice, Quot.sound]</code></pre>
+      </details>
+      <div class="repro-box">
+        <div class="repro-head">
+          <span>Reproduce locally (Lean v4.36.0 · GameTheoryLib main)</span>
+          <button type="button" class="copy-btn" data-copy="lake exe cache get          # download Mathlib binaries
+lake build                  # verify 0 sorry (-EhasSorry)
+lake env lean Check.lean    # print axioms of headline theorems">Copy commands</button>
+        </div>
+        <pre><code>lake exe cache get          # download Mathlib binaries
+lake build                  # verify 0 sorry (-EhasSorry)
+lake env lean Check.lean    # print axioms of headline theorems</code></pre>
+      </div>
+    </section>
   </main>
 
   <dialog class="bp-modal" id="bp-modal">
@@ -522,7 +678,7 @@ $$</div>
 
   <script>
   (() => {
-    const DATA = {"nodes":{"beliefs_def":{"id":"beliefs_def","label":"Beliefs & FPP","kind":"definition","status":"proved","statusLabel":"Proved as stated","leanDecl":"GameTheoryLib.StrategicGame.HasFictitiousPlayProperty","sourceUrl":"https://github.com/hassanmunif/GameTheoryLib/blob/main/GameTheoryLib/Repeated/Learning/FictitiousPlay.lean#L120","sourceLabel":"GameTheoryLib/Repeated/Learning/FictitiousPlay.lean:120","blueprintUrl":null,"summary":"Empirical beliefs $f(t) = \\frac{1}{t}\\sum_{s=1}^t y(s)$ and the Fictitious Play Property (FPP); fixes the index typo $y(t)$ in the printed text.","statement":"A finite game has the Fictitious Play Property (FPP) if every fictitious play path $(y(t))_{t \\ge 1}$ has empirical beliefs $f(t) = \\frac{1}{t}\\sum_{s=1}^t y(s)$ that converge in beliefs to the set of mixed Nash equilibria.","axioms":[],"unexpectedAxioms":[],"errataIds":[],"preds":["lib:GameTheoryLib.StrategicGame.IsFictitiousPlay"],"succs":["eq1_6_counter","lemma1","remark2"],"isLibrary":false},"lemma1":{"id":"lemma1","label":"Lemma 1","kind":"theorem","status":"proved","statusLabel":"Proved as stated","leanDecl":"GameTheoryLib.Papers.MondererShapley1996b.lemma1","sourceUrl":"https://github.com/hassanmunif/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L38","sourceLabel":"GameTheoryLib/Papers/MondererShapley1996b.lean:38","blueprintUrl":null,"summary":"Convergence in beliefs to equilibrium is equivalent to Cesàro convergence.","statement":"For any fictitious play path in a finite strategic game, convergence in beliefs to $\\varepsilon$-Nash equilibria is equivalent to Cesàro-mean convergence: $\\lim_{T \\to \\infty} \\frac{1}{T} |\\{1 \\le t \\le T : f(t) \\text{ is } \\varepsilon\\text{-Nash}\\}| = 1$ for every $\\varepsilon > 0$.","axioms":[],"unexpectedAxioms":[],"errataIds":[],"preds":["beliefs_def"],"succs":["theoremA"],"isLibrary":false},"eq1_6_counter":{"id":"eq1_6_counter","label":"Eq. (1.6) Bound","kind":"theorem","status":"counterexample","statusLabel":"Refuted (counterexample proved)","leanDecl":"GameTheoryLib.Examples.FictitiousPlayStep.exists_isFictitiousPlay_rise_lt","sourceUrl":"https://github.com/hassanmunif/GameTheoryLib/blob/main/GameTheoryLib/Examples/Repeated/FictitiousPlayStep.lean#L120","sourceLabel":"GameTheoryLib/Examples/Repeated/FictitiousPlayStep.lean:120","blueprintUrl":null,"summary":"3-player counterexample showing the printed constant $1/(t+1)^2$ in eq. (1.6) is too small ($3/32 \u003c 1/8$); Theorem A still holds with $4Bn^2/(t+1)^2$.","statement":"There exists a 3-player identical-payoff game bounded by $2^{-3} = 1/8$ and a fictitious play path where the one-step potential rise at $t=1$ is $3/32 \u003c 1/8$, refuting the printed constant $1$ in eq. (1.6).","axioms":[],"unexpectedAxioms":[],"errataIds":["second-order-error"],"preds":["beliefs_def"],"succs":[],"isLibrary":false},"theoremA":{"id":"theoremA","label":"Theorem A","kind":"theorem","status":"proved","statusLabel":"Proved as stated","leanDecl":"GameTheoryLib.Papers.MondererShapley1996b.theoremA","sourceUrl":"https://github.com/hassanmunif/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L51","sourceLabel":"GameTheoryLib/Papers/MondererShapley1996b.lean:51","blueprintUrl":null,"summary":"Every finite game with identical interests has the Fictitious Play Property.","statement":"Every finite strategic game with identical interests (mixed-best-response equivalent to an identical-payoff game) has the Fictitious Play Property.","axioms":[],"unexpectedAxioms":[],"errataIds":[],"preds":["lemma1","lib:GameTheoryLib.StrategicGame.HasIdenticalInterests","lib:GameTheoryLib.StrategicGame.IsExactPotential.eventually_isApproxNashEquilibrium"],"succs":["remark1"],"isLibrary":false},"remark1":{"id":"remark1","label":"Remark 1 (Miyasawa)","kind":"theorem","status":"proved","statusLabel":"Proved as stated","leanDecl":"GameTheoryLib.Papers.MondererShapley1996b.remark1","sourceUrl":"https://github.com/hassanmunif/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L69","sourceLabel":"GameTheoryLib/Papers/MondererShapley1996b.lean:69","blueprintUrl":null,"summary":"Every nondegenerate $2 \\times 2$ game has the Fictitious Play Property.","statement":"Every nondegenerate $2 \\times 2$ bimatrix game is mixed-best-response equivalent to either a zero-sum game or an identical-interests game, and therefore has the Fictitious Play Property.","axioms":[],"unexpectedAxioms":[],"errataIds":[],"preds":["lib:GameTheoryLib.TwoPlayerGame.IsNondegenerate.identicalInterests_or_zeroSum","theoremA"],"succs":[],"isLibrary":false},"remark2":{"id":"remark2","label":"Remark 2 (Ties)","kind":"theorem","status":"fixed","statusLabel":"Proved (corrected / extra hypothesis)","leanDecl":"GameTheoryLib.Papers.MondererShapley1996b.remark2","sourceUrl":"https://github.com/hassanmunif/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L85","sourceLabel":"GameTheoryLib/Papers/MondererShapley1996b.lean:85","blueprintUrl":null,"summary":"Coordination game converges to $(1/2, 1/2)$ under Footnote 6's tie-breaking rule, but can settle at $(1,1)$ without a tie rule.","statement":"In the $2 \\times 2$ coordination game started from differing actions, Footnote 6's tie-breaking rule (stay on the previous action whenever it remains a best response) forces a period-4 cycle with beliefs converging to $(1/2, 1/2)$; without a tie rule, a valid fictitious play can instead coordinate at round 3 and converge to $(1,1)$.","axioms":[],"unexpectedAxioms":[],"errataIds":["ties-coordination"],"preds":["beliefs_def"],"succs":["remark3_fpps"],"isLibrary":false},"remark3_fpps":{"id":"remark3_fpps","label":"Remark 3 (FPPS)","kind":"theorem","status":"counterexample","statusLabel":"Refuted (counterexample proved)","leanDecl":"GameTheoryLib.Papers.MondererShapley1996b.remark3","sourceUrl":"https://github.com/hassanmunif/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L112","sourceLabel":"GameTheoryLib/Papers/MondererShapley1996b.lean:112","blueprintUrl":null,"summary":"Counterexample refuting invariance of FPPS under strictly increasing utility transformations; the two-player improvement principle holds.","statement":"The claim that FPPS is invariant under strictly increasing utility transformations is false: the symmetric $2 \\times 2$ game with payoffs $(3,3), (0,1), (1,0), (2,2)$ lacks FPPS, whereas applying $T(x) = x + 7\\max(x - 2, 0)$ yields a game with FPPS.","axioms":[],"unexpectedAxioms":[],"errataIds":["utility-transformations"],"preds":["remark2"],"succs":["remark3_conjectures"],"isLibrary":false},"remark3_conjectures":{"id":"remark3_conjectures","label":"Remark 3 Conjectures","kind":"theorem","status":"out_of_scope","statusLabel":"Not formalized / out of scope","leanDecl":null,"sourceUrl":null,"sourceLabel":null,"blueprintUrl":null,"summary":"Two open conjectures at the end of Remark 3 (generic FPPS for identical-interests games); unproved in the paper.","statement":"Open conjectures in Remark 3 regarding generic FPPS for identical-interests games and opponent-dependent transformations.","axioms":[],"unexpectedAxioms":[],"errataIds":[],"preds":["remark3_fpps"],"succs":[],"isLibrary":false},"lib:GameTheoryLib.StrategicGame.HasIdenticalInterests":{"id":"lib:GameTheoryLib.StrategicGame.HasIdenticalInterests","label":"Identical-Interests Game","kind":"definition","status":"library","statusLabel":"GameTheoryLib foundation","leanDecl":"GameTheoryLib.StrategicGame.HasIdenticalInterests","sourceUrl":"https://gametheorylib.org/docs/GameTheoryLib/NormalForm/Potential/Weighted.html#GameTheoryLib.StrategicGame.HasIdenticalInterests","sourceLabel":"API Docs","blueprintUrl":"https://gametheorylib.org/blueprint/dep_graph_document.html#statement=thm%3Afictitious-play-identical-interests","summary":"Finite game mixed-best-response equivalent to an identical-payoff (weighted potential) game.","statement":"Finite game mixed-best-response equivalent to an identical-payoff (weighted potential) game.","axioms":["Classical.choice","Quot.sound","propext"],"unexpectedAxioms":[],"errataIds":[],"preds":[],"succs":["theoremA"],"isLibrary":true},"lib:GameTheoryLib.StrategicGame.IsExactPotential.eventually_isApproxNashEquilibrium":{"id":"lib:GameTheoryLib.StrategicGame.IsExactPotential.eventually_isApproxNashEquilibrium","label":"Weighted Potential FPP","kind":"theorem","status":"library","statusLabel":"GameTheoryLib foundation","leanDecl":"GameTheoryLib.StrategicGame.IsExactPotential.eventually_isApproxNashEquilibrium","sourceUrl":"https://gametheorylib.org/docs/GameTheoryLib/Repeated/Learning/Potential.html#GameTheoryLib.StrategicGame.IsExactPotential.eventually_isApproxNashEquilibrium","sourceLabel":"API Docs","blueprintUrl":"https://gametheorylib.org/blueprint/dep_graph_document.html#statement=thm%3Afictitious-play","summary":"Every fictitious play of a finite bounded exact-potential game enters the $\\varepsilon$-Nash set.","statement":"Every fictitious play of a finite bounded exact-potential game enters the $\\varepsilon$-Nash set.","axioms":["Classical.choice","Quot.sound","propext"],"unexpectedAxioms":[],"errataIds":[],"preds":[],"succs":["theoremA"],"isLibrary":true},"lib:GameTheoryLib.StrategicGame.IsFictitiousPlay":{"id":"lib:GameTheoryLib.StrategicGame.IsFictitiousPlay","label":"Fictitious Play","kind":"definition","status":"library","statusLabel":"GameTheoryLib foundation","leanDecl":"GameTheoryLib.StrategicGame.IsFictitiousPlay","sourceUrl":"https://gametheorylib.org/docs/GameTheoryLib/Repeated/Learning/FictitiousPlay.html#GameTheoryLib.StrategicGame.IsFictitiousPlay","sourceLabel":"API Docs","blueprintUrl":"https://gametheorylib.org/blueprint/dep_graph_document.html#statement=thm%3Afictitious-play","summary":"Empirical beliefs $f(t)$ and myopic best-response path $y(t)$ in a finite strategic game.","statement":"Empirical beliefs $f(t)$ and myopic best-response path $y(t)$ in a finite strategic game.","axioms":["Classical.choice","Quot.sound","propext"],"unexpectedAxioms":[],"errataIds":[],"preds":[],"succs":["beliefs_def"],"isLibrary":true},"lib:GameTheoryLib.TwoPlayerGame.IsNondegenerate.identicalInterests_or_zeroSum":{"id":"lib:GameTheoryLib.TwoPlayerGame.IsNondegenerate.identicalInterests_or_zeroSum","label":"2x2 Dichotomy","kind":"theorem","status":"library","statusLabel":"GameTheoryLib foundation","leanDecl":"GameTheoryLib.TwoPlayerGame.IsNondegenerate.identicalInterests_or_zeroSum","sourceUrl":"https://gametheorylib.org/docs/GameTheoryLib/Repeated/Learning/FictitiousPlayTwoPlayer.html#GameTheoryLib.TwoPlayerGame.IsNondegenerate.identicalInterests_or_zeroSum","sourceLabel":"API Docs","blueprintUrl":"https://gametheorylib.org/blueprint/dep_graph_document.html#statement=thm%3Amiyasawa-2x2","summary":"Every nondegenerate $2 \\times 2$ game is mixed-best-response equivalent to a zero-sum or identical-interests game.","statement":"Every nondegenerate $2 \\times 2$ game is mixed-best-response equivalent to a zero-sum or identical-interests game.","axioms":["Classical.choice","Quot.sound","propext"],"unexpectedAxioms":[],"errataIds":[],"preds":[],"succs":["remark1"],"isLibrary":true}},"errata":{"second-order-error":{"id":"second-order-error","kind":"counterexample","title":"Second-order error constant in eq. (1.6) is too small for n ≥ 3","paperRef":"Eq. (1.6), p. 262","resultId":"eq1_6_counter","leanDecl":"GameTheoryLib.Examples.FictitiousPlayStep.exists_isFictitiousPlay_rise_lt","file":"GameTheoryLib/Examples/Repeated/FictitiousPlayStep.lean","line":120,"printed":"With payoffs bounded by $2^{-n}$, eq. (1.6) claims $U(f(t+1)) - U(f(t)) \\ge \\frac{1}{t+1}\\sum_i (v^i(f(t)) - U(f(t))) - \\frac{1}{(t+1)^2}$.","issue":"The constant $1$ works for $n=2$ but fails for $n=3$ players. Theorem A itself still holds with any $O(1/(t+1)^2)$ constant.","counterexample":"3 players with actions $\\{0, 1\\}$ and common payoff $1/8$ if exactly one player chooses $1$, else $-1/8$. Starting from $(0,0,0)$, every player switches to $1$ at round 2; LHS is $3/32$ while RHS is $1/8$.","latexFix":"Replace $-\\frac{1}{(t+1)^2}$ in eq. (1.6) with $-\\frac{C}{(t+1)^2}$ (for example $C = 4 B n^2$ when payoffs lie in $[-B, B]$)."},"ties-coordination":{"id":"ties-coordination","kind":"fixed","title":"Remark 2 requires Footnote 6's tie-breaking rule","paperRef":"Remark 2, p. 264","resultId":"remark2","leanDecl":"GameTheoryLib.Papers.MondererShapley1996b.remark2","file":"GameTheoryLib/Papers/MondererShapley1996b.lean","line":85,"printed":"Remark 2 states that fictitious play in the $2 \\times 2$ coordination game started from differing actions converges in beliefs to $(1/2, 1/2)$, without specifying a tie-breaking rule.","issue":"After round 2 beliefs are $(1/2, 1/2)$ and every action is a best response; arbitrary tie-breaking allows settling at $(1, 1)$ forever.","counterexample":"Two valid fictitious plays share the same first two rounds: alternating converges to $(1/2, 1/2)$, whereas both choosing $1$ at round 3 stays at $(1, 1)$ forever.","latexFix":"State explicitly in Remark 2 that players follow Footnote 6's tie-breaking rule (stay on the previous action whenever it remains a best response)."},"utility-transformations":{"id":"utility-transformations","kind":"counterexample","title":"FPPS is NOT invariant under strictly increasing utility transformations","paperRef":"Remark 3, p. 264","resultId":"remark3_fpps","leanDecl":"GameTheoryLib.Papers.MondererShapley1996b.remark3","file":"GameTheoryLib/Papers/MondererShapley1996b.lean","line":112,"printed":"Remark 3 claims that FPPS is invariant under all strictly increasing transformations of the utility functions.","issue":"Fictitious play evaluates expected payoffs against mixed empirical beliefs; nonlinear monotone maps shift mixed indifference thresholds.","counterexample":"The symmetric $2 \\times 2$ game $(3,3), (0,1), (1,0), (2,2)$ cycles with period 4 from $(T, F)$ under Footnote 6's rule (no FPPS), whereas $T(x) = x + 7\\max(x - 2, 0)$ yields $(10,10), (0,1), (1,0), (2,2)$, which settles at a pure Nash equilibrium by round 2 (has FPPS).","latexFix":"Restrict the invariance claim in Remark 3 to positive affine transformations $v^i(y) = \\alpha_i u^i(y) + \\beta_i(y^{-i})$ with $\\alpha_i > 0$ (which preserve expected-payoff best responses)."}}};
+    const DATA = {"nodes":{"beliefs_def":{"id":"beliefs_def","label":"Beliefs & FPP","kind":"definition","status":"proved","statusLabel":"Proved as stated","leanDecl":"GameTheoryLib.StrategicGame.HasFictitiousPlayProperty","sourceUrl":"https://github.com/hassanmunif/GameTheoryLib/blob/main/GameTheoryLib/Repeated/Learning/FictitiousPlay.lean#L120","sourceLabel":"GameTheoryLib/Repeated/Learning/FictitiousPlay.lean:120","blueprintUrl":null,"summary":"Empirical beliefs $f(t) = \\frac{1}{t}\\sum_{s=1}^t y(s)$ and the Fictitious Play Property (FPP); fixes the index typo $y(t)$ in the printed text.","statement":"A finite game has the Fictitious Play Property (FPP) if every fictitious play path $(y(t))_{t \\ge 1}$ has empirical beliefs $f(t) = \\frac{1}{t}\\sum_{s=1}^t y(s)$ that converge in beliefs to the set of mixed Nash equilibria.","axioms":[],"unexpectedAxioms":[],"errataIds":[],"preds":["lib:GameTheoryLib.StrategicGame.IsFictitiousPlay"],"succs":["eq1_6_counter","lemma1","remark2"],"isLibrary":false},"lemma1":{"id":"lemma1","label":"Lemma 1","kind":"theorem","status":"proved","statusLabel":"Proved as stated","leanDecl":"GameTheoryLib.Papers.MondererShapley1996b.lemma1","sourceUrl":"https://github.com/hassanmunif/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L38","sourceLabel":"GameTheoryLib/Papers/MondererShapley1996b.lean:38","blueprintUrl":null,"summary":"Convergence in beliefs to equilibrium is equivalent to Cesàro convergence.","statement":"For any fictitious play path in a finite strategic game, convergence in beliefs to $\\varepsilon$-Nash equilibria is equivalent to Cesàro-mean convergence: $\\lim_{T \\to \\infty} \\frac{1}{T} |\\{1 \\le t \\le T : f(t) \\text{ is } \\varepsilon\\text{-Nash}\\}| = 1$ for every $\\varepsilon > 0$.","axioms":[],"unexpectedAxioms":[],"errataIds":[],"preds":["beliefs_def"],"succs":["theoremA"],"isLibrary":false},"eq1_6_counter":{"id":"eq1_6_counter","label":"Eq. (1.6) Bound","kind":"theorem","status":"counterexample","statusLabel":"Refuted (counterexample proved)","leanDecl":"GameTheoryLib.Examples.FictitiousPlayStep.exists_isFictitiousPlay_rise_lt","sourceUrl":"https://github.com/hassanmunif/GameTheoryLib/blob/main/GameTheoryLib/Examples/Repeated/FictitiousPlayStep.lean#L102","sourceLabel":"GameTheoryLib/Examples/Repeated/FictitiousPlayStep.lean:102","blueprintUrl":null,"summary":"3-player counterexample showing the printed constant $1/(t+1)^2$ in eq. (1.6) is too small ($3/32 \u003c 1/8$); Theorem A still holds with $4Bn^2/(t+1)^2$.","statement":"There exists a 3-player identical-payoff game bounded by $2^{-3} = 1/8$ and a fictitious play path where the one-step potential rise at $t=1$ is $3/32 \u003c 1/8$, refuting the printed constant $1$ in eq. (1.6).","axioms":[],"unexpectedAxioms":[],"errataIds":["second-order-error"],"preds":["beliefs_def"],"succs":[],"isLibrary":false},"theoremA":{"id":"theoremA","label":"Theorem A","kind":"theorem","status":"proved","statusLabel":"Proved as stated","leanDecl":"GameTheoryLib.Papers.MondererShapley1996b.theoremA","sourceUrl":"https://github.com/hassanmunif/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L51","sourceLabel":"GameTheoryLib/Papers/MondererShapley1996b.lean:51","blueprintUrl":null,"summary":"Every finite game with identical interests has the Fictitious Play Property.","statement":"Every finite strategic game with identical interests (mixed-best-response equivalent to an identical-payoff game) has the Fictitious Play Property.","axioms":[],"unexpectedAxioms":[],"errataIds":[],"preds":["lemma1","lib:GameTheoryLib.StrategicGame.HasIdenticalInterests","lib:GameTheoryLib.StrategicGame.IsExactPotential.eventually_isApproxNashEquilibrium"],"succs":["remark1"],"isLibrary":false},"remark1":{"id":"remark1","label":"Remark 1 (Miyasawa)","kind":"theorem","status":"proved","statusLabel":"Proved as stated","leanDecl":"GameTheoryLib.Papers.MondererShapley1996b.remark1","sourceUrl":"https://github.com/hassanmunif/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L69","sourceLabel":"GameTheoryLib/Papers/MondererShapley1996b.lean:69","blueprintUrl":null,"summary":"Every nondegenerate $2 \\times 2$ game has the Fictitious Play Property.","statement":"Every nondegenerate $2 \\times 2$ bimatrix game is mixed-best-response equivalent to either a zero-sum game or an identical-interests game, and therefore has the Fictitious Play Property.","axioms":[],"unexpectedAxioms":[],"errataIds":[],"preds":["lib:GameTheoryLib.TwoPlayerGame.IsNondegenerate.identicalInterests_or_zeroSum","theoremA"],"succs":[],"isLibrary":false},"remark2":{"id":"remark2","label":"Remark 2 (Ties)","kind":"theorem","status":"fixed","statusLabel":"Proved (corrected / extra hypothesis)","leanDecl":"GameTheoryLib.Papers.MondererShapley1996b.remark2","sourceUrl":"https://github.com/hassanmunif/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L85","sourceLabel":"GameTheoryLib/Papers/MondererShapley1996b.lean:85","blueprintUrl":null,"summary":"Coordination game converges to $(1/2, 1/2)$ under Footnote 6's tie-breaking rule, but can settle at $(1,1)$ without a tie rule.","statement":"In the $2 \\times 2$ coordination game started from differing actions, Footnote 6's tie-breaking rule (stay on the previous action whenever it remains a best response) forces a period-4 cycle with beliefs converging to $(1/2, 1/2)$; without a tie rule, a valid fictitious play can instead coordinate at round 3 and converge to $(1,1)$.","axioms":[],"unexpectedAxioms":[],"errataIds":["ties-coordination"],"preds":["beliefs_def"],"succs":["remark3_fpps"],"isLibrary":false},"remark3_fpps":{"id":"remark3_fpps","label":"Remark 3 (FPPS)","kind":"theorem","status":"counterexample","statusLabel":"Refuted (counterexample proved)","leanDecl":"GameTheoryLib.Papers.MondererShapley1996b.remark3","sourceUrl":"https://github.com/hassanmunif/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L112","sourceLabel":"GameTheoryLib/Papers/MondererShapley1996b.lean:112","blueprintUrl":null,"summary":"Counterexample refuting invariance of FPPS under strictly increasing utility transformations; the two-player improvement principle holds.","statement":"The claim that FPPS is invariant under strictly increasing utility transformations is false: the symmetric $2 \\times 2$ game with payoffs $(3,3), (0,1), (1,0), (2,2)$ lacks FPPS, whereas applying $T(x) = x + 7\\max(x - 2, 0)$ yields a game with FPPS.","axioms":[],"unexpectedAxioms":[],"errataIds":["utility-transformations"],"preds":["remark2"],"succs":["remark3_conjectures"],"isLibrary":false},"remark3_conjectures":{"id":"remark3_conjectures","label":"Remark 3 Conjectures","kind":"theorem","status":"out_of_scope","statusLabel":"Not formalized / out of scope","leanDecl":null,"sourceUrl":null,"sourceLabel":null,"blueprintUrl":null,"summary":"Two open conjectures at the end of Remark 3 (generic FPPS for identical-interests games); unproved in the paper.","statement":"Open conjectures in Remark 3 regarding generic FPPS for identical-interests games and opponent-dependent transformations.","axioms":[],"unexpectedAxioms":[],"errataIds":[],"preds":["remark3_fpps"],"succs":[],"isLibrary":false},"lib:GameTheoryLib.StrategicGame.HasIdenticalInterests":{"id":"lib:GameTheoryLib.StrategicGame.HasIdenticalInterests","label":"Identical-Interests Game","kind":"definition","status":"library","statusLabel":"GameTheoryLib foundation","leanDecl":"GameTheoryLib.StrategicGame.HasIdenticalInterests","sourceUrl":"https://gametheorylib.org/docs/GameTheoryLib/NormalForm/Potential/Weighted.html#GameTheoryLib.StrategicGame.HasIdenticalInterests","sourceLabel":"API Docs","blueprintUrl":"https://gametheorylib.org/blueprint/dep_graph_document.html#statement=thm%3Afictitious-play-identical-interests","summary":"Finite game mixed-best-response equivalent to an identical-payoff (weighted potential) game.","statement":"Finite game mixed-best-response equivalent to an identical-payoff (weighted potential) game.","axioms":["Classical.choice","Quot.sound","propext"],"unexpectedAxioms":[],"errataIds":[],"preds":[],"succs":["theoremA"],"isLibrary":true},"lib:GameTheoryLib.StrategicGame.IsExactPotential.eventually_isApproxNashEquilibrium":{"id":"lib:GameTheoryLib.StrategicGame.IsExactPotential.eventually_isApproxNashEquilibrium","label":"Weighted Potential FPP","kind":"theorem","status":"library","statusLabel":"GameTheoryLib foundation","leanDecl":"GameTheoryLib.StrategicGame.IsExactPotential.eventually_isApproxNashEquilibrium","sourceUrl":"https://gametheorylib.org/docs/GameTheoryLib/Repeated/Learning/Potential.html#GameTheoryLib.StrategicGame.IsExactPotential.eventually_isApproxNashEquilibrium","sourceLabel":"API Docs","blueprintUrl":"https://gametheorylib.org/blueprint/dep_graph_document.html#statement=thm%3Afictitious-play","summary":"Every fictitious play of a finite bounded exact-potential game enters the $\\varepsilon$-Nash set.","statement":"Every fictitious play of a finite bounded exact-potential game enters the $\\varepsilon$-Nash set.","axioms":["Classical.choice","Quot.sound","propext"],"unexpectedAxioms":[],"errataIds":[],"preds":[],"succs":["theoremA"],"isLibrary":true},"lib:GameTheoryLib.StrategicGame.IsFictitiousPlay":{"id":"lib:GameTheoryLib.StrategicGame.IsFictitiousPlay","label":"Fictitious Play","kind":"definition","status":"library","statusLabel":"GameTheoryLib foundation","leanDecl":"GameTheoryLib.StrategicGame.IsFictitiousPlay","sourceUrl":"https://gametheorylib.org/docs/GameTheoryLib/Repeated/Learning/FictitiousPlay.html#GameTheoryLib.StrategicGame.IsFictitiousPlay","sourceLabel":"API Docs","blueprintUrl":"https://gametheorylib.org/blueprint/dep_graph_document.html#statement=thm%3Afictitious-play","summary":"Empirical beliefs $f(t)$ and myopic best-response path $y(t)$ in a finite strategic game.","statement":"Empirical beliefs $f(t)$ and myopic best-response path $y(t)$ in a finite strategic game.","axioms":["Classical.choice","Quot.sound","propext"],"unexpectedAxioms":[],"errataIds":[],"preds":[],"succs":["beliefs_def"],"isLibrary":true},"lib:GameTheoryLib.TwoPlayerGame.IsNondegenerate.identicalInterests_or_zeroSum":{"id":"lib:GameTheoryLib.TwoPlayerGame.IsNondegenerate.identicalInterests_or_zeroSum","label":"2x2 Dichotomy","kind":"theorem","status":"library","statusLabel":"GameTheoryLib foundation","leanDecl":"GameTheoryLib.TwoPlayerGame.IsNondegenerate.identicalInterests_or_zeroSum","sourceUrl":"https://gametheorylib.org/docs/GameTheoryLib/Repeated/Learning/FictitiousPlayTwoPlayer.html#GameTheoryLib.TwoPlayerGame.IsNondegenerate.identicalInterests_or_zeroSum","sourceLabel":"API Docs","blueprintUrl":"https://gametheorylib.org/blueprint/dep_graph_document.html#statement=thm%3Amiyasawa-2x2","summary":"Every nondegenerate $2 \\times 2$ game is mixed-best-response equivalent to a zero-sum or identical-interests game.","statement":"Every nondegenerate $2 \\times 2$ game is mixed-best-response equivalent to a zero-sum or identical-interests game.","axioms":["Classical.choice","Quot.sound","propext"],"unexpectedAxioms":[],"errataIds":[],"preds":[],"succs":["remark1"],"isLibrary":true}},"errata":{"second-order-error":{"id":"second-order-error","kind":"counterexample","title":"Second-order error constant in eq. (1.6) is too small for n ≥ 3","paperRef":"Eq. (1.6), p. 262","resultId":"eq1_6_counter","leanDecl":"GameTheoryLib.Examples.FictitiousPlayStep.exists_isFictitiousPlay_rise_lt","file":"GameTheoryLib/Examples/Repeated/FictitiousPlayStep.lean","line":102,"printed":"With payoffs bounded by $2^{-n}$, eq. (1.6) claims $U(f(t+1)) - U(f(t)) \\ge \\frac{1}{t+1}\\sum_i (v^i(f(t)) - U(f(t))) - \\frac{1}{(t+1)^2}$.","issue":"The constant $1$ works for $n=2$ but fails for $n=3$ players. Theorem A itself still holds with any $O(1/(t+1)^2)$ constant.","counterexample":"3 players with actions $\\{0, 1\\}$ and common payoff $1/8$ if exactly one player chooses $1$, else $-1/8$. Starting from $(0,0,0)$, every player switches to $1$ at round 2; LHS is $3/32$ while RHS is $1/8$.","latexFix":"Replace $-\\frac{1}{(t+1)^2}$ in eq. (1.6) with $-\\frac{C}{(t+1)^2}$ (for example $C = 4 B n^2$ when payoffs lie in $[-B, B]$).","leanSnippet":"theorem exists_isFictitiousPlay_rise_lt : ∃ s, game.IsFictitiousPlay s ∧ ∀ i,\n    game.expectedPayoff (game.beliefs s 1) i - game.expectedPayoff (game.beliefs s 0) i \u003c\n      1 / 2 * ∑ j, (game.expectedPayoff (deviate (game.beliefs s 0) j (.single (s 1 j))) j -\n        game.expectedPayoff (game.beliefs s 0) j) - (1 / 2) ^ 2"},"ties-coordination":{"id":"ties-coordination","kind":"fixed","title":"Remark 2 requires Footnote 6's tie-breaking rule","paperRef":"Remark 2, p. 264","resultId":"remark2","leanDecl":"GameTheoryLib.Papers.MondererShapley1996b.remark2","file":"GameTheoryLib/Papers/MondererShapley1996b.lean","line":85,"printed":"Remark 2 states that fictitious play in the $2 \\times 2$ coordination game started from differing actions converges in beliefs to $(1/2, 1/2)$, without specifying a tie-breaking rule.","issue":"After round 2 beliefs are $(1/2, 1/2)$ and every action is a best response; arbitrary tie-breaking allows settling at $(1, 1)$ forever.","counterexample":"Two valid fictitious plays share the same first two rounds: alternating converges to $(1/2, 1/2)$, whereas both choosing $1$ at round 3 stays at $(1, 1)$ forever.","latexFix":"State explicitly in Remark 2 that players follow Footnote 6's tie-breaking rule (stay on the previous action whenever it remains a best response).","leanSnippet":"theorem remark2 :\n    (∀ s, Coordination.game.IsFictitiousPlay s → Coordination.game.StaysOnBestResponse s →\n      s 0 true ≠ s 0 false → ∀ i b, Tendsto (fun t => (Coordination.game.beliefs s t i).weights b) atTop (𝓝 (1 / 2))) ∧\n    (settle 0 = stayPlay true 0 ∧ settle 1 = stayPlay true 1 ∧\n      Coordination.game.IsFictitiousPlay settle ∧\n      ∀ i, Tendsto (fun t => (Coordination.game.beliefs settle t i).weights true) atTop (𝓝 1))"},"utility-transformations":{"id":"utility-transformations","kind":"counterexample","title":"FPPS is NOT invariant under strictly increasing utility transformations","paperRef":"Remark 3, p. 264","resultId":"remark3_fpps","leanDecl":"GameTheoryLib.Papers.MondererShapley1996b.remark3","file":"GameTheoryLib/Papers/MondererShapley1996b.lean","line":112,"printed":"Remark 3 claims that FPPS is invariant under all strictly increasing transformations of the utility functions.","issue":"Fictitious play evaluates expected payoffs against mixed empirical beliefs; nonlinear monotone maps shift mixed indifference thresholds.","counterexample":"The symmetric $2 \\times 2$ game $(3,3), (0,1), (1,0), (2,2)$ cycles with period 4 from $(T, F)$ under Footnote 6's rule (no FPPS), whereas $T(x) = x + 7\\max(x - 2, 0)$ yields $(10,10), (0,1), (1,0), (2,2)$, which settles at a pure Nash equilibrium by round 2 (has FPPS).","latexFix":"Restrict the invariance claim in Remark 3 to positive affine transformations $v^i(y) = \\alpha_i u^i(y) + \\beta_i(y^{-i})$ with $\\alpha_i > 0$ (which preserve expected-payoff best responses).","leanSnippet":"StrictMono transform ∧\n  (∀ a b, transformed.payoff₁ a b = transform (game.payoff₁ a b) ∧\n          transformed.payoff₂ a b = transform (game.payoff₂ a b)) ∧\n  transformed.toStrategicGame.HasFPPS ∧ ¬ game.toStrategicGame.HasFPPS"}}};
     const stage = document.getElementById('bp-stage');
     const canvas = document.getElementById('bp-canvas');
     const modal = document.getElementById('bp-modal');
@@ -704,7 +860,8 @@ $$</div>
     }
     for (const btn of document.querySelectorAll('[data-copy]')) {
       btn.addEventListener('click', async () => {
-        try { await navigator.clipboard.writeText(btn.dataset.copy); btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = 'Copy LaTeX', 1500); }
+        const orig = btn.textContent;
+        try { await navigator.clipboard.writeText(btn.dataset.copy); btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = orig, 1500); }
         catch { btn.textContent = 'Copy failed'; }
       });
     }
